@@ -2,78 +2,69 @@ import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load environment variables
 dotenv.config({
-  path: path.resolve(__dirname, '.env'),
+    path: path.resolve(__dirname, '.env'),
 });
 
+import { environment } from './configs/environment';
+
 export default defineConfig({
-  testDir: './tests',
 
-  fullyParallel: true,
+    fullyParallel: true,
+    forbidOnly: !!process.env.CI,
+    retries: process.env.CI ? 2 : 0,
+    workers: process.env.CI ? 2 : undefined,
+    timeout: 60_000,
 
-  forbidOnly: !!process.env.CI,
+    reporter: [
+        ['html'],
+        ['list'],
+    ],
 
-  retries: process.env.CI ? 2 : 0,
-
-  workers: process.env.CI ? 2 : undefined,
-
-  timeout: 60_000,
-
-  reporter: [
-    ['html'],
-    ['list']
-  ],
-
-  use: {
-    baseURL: process.env.BASE_URL || 'https://www.automationexercise.com/',
-
-    // Browser settings
-    headless: true,
-
-    // Helps mimic a real user session
-    viewport: {
-      width: 1920,
-      height: 1080,
+    use: {
+        trace: 'on-first-retry',
+        screenshot: 'only-on-failure',
+        video: 'retain-on-failure',
+        ignoreHTTPSErrors: true,
     },
 
-    // Debugging
-    trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    projects: [
 
-    // Ignore HTTPS warnings if any
-    ignoreHTTPSErrors: true,
+        // API Tests
+        {
+            name: 'API Tests',
+            testDir: './tests/API',
 
-    // Extra timeout for slower environments
-    navigationTimeout: 30_000,
-    actionTimeout: 15_000,
-    testIdAttribute:'data-qa'
-  },
+            use: {
+                baseURL: environment.API_BASE_URL,
+            },
+        },
 
-  projects: [
-    {
-      name: 'chrome',
-      use: {
-        ...devices['Desktop Chrome'],
-        channel: 'chrome', // Uses installed Google Chrome
-      },
-    },
+        // UI Tests
+        {
+            name: 'UI Tests',
+            testDir: './tests/UI',
 
-    // Uncomment if needed
+            use: {
+                ...devices['Desktop Chrome'],
+                channel: 'chrome',
 
-    // {
-    //   name: 'firefox',
-    //   use: {
-    //     ...devices['Desktop Firefox'],
-    //   },
-    // },
+                baseURL: environment.UI_BASE_URL,
 
-    // {
-    //   name: 'webkit',
-    //   use: {
-    //     ...devices['Desktop Safari'],
-    //   },
-    // },
-  ],
+                headless: true,
+
+                viewport: {
+                    width: 1920,
+                    height: 1080,
+                },
+
+                navigationTimeout: 30_000,
+                actionTimeout: 15_000,
+
+                testIdAttribute: 'data-qa',
+            },
+        },
+
+    ],
+
 });
