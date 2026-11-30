@@ -8,7 +8,7 @@ export const testData = {
         month: 'July',
         year: '1997',
         lastname: 'b',
-        companyName:"craft",
+        companyName: "craft",
         address: 'gandhinagar',
         address2: 'gandhinagar2',
         state: 'KA',
@@ -17,7 +17,12 @@ export const testData = {
         mobilenumber: '7869754321'
 
     },
+    login:
+    {
+        invalidEmail: 'ganag212@gmail.com',
+        invalidpassword: 'Pass@123'
 
+    },
     product: {
         productId: 1,
         productName: 'Blue Top'
