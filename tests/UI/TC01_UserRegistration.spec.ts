@@ -1,15 +1,12 @@
 
-import { test } from '@playwright/test';
-import { environment } from '../../configs/environment';
+import { test} from "../../fixtures/Base"
 import { RegistrationPage } from '../../pages/RegisterUserPage';
 
-test('User Registration', async ({ page }) => {
+test('User Registration', async ({ page },testInfo) => {
 
     // Create Registration Page object
-    const registerPage = new RegistrationPage(page);
+    const registerPage = new RegistrationPage(page,testInfo);
 
-    // Navigate to Application
-    await page.goto(environment.UI_BASE_URL);
 
     // Verify Home Page
     await registerPage.verifyHomePageVisibility();

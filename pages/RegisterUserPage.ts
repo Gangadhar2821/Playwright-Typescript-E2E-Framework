@@ -1,6 +1,8 @@
 
-import { Locator, expect, Page } from '@playwright/test';
-import { testData } from '../configs/testdata';
+import { Locator, expect, Page, TestInfo } from '@playwright/test';
+import { getRandomEmail, testData } from '../configs/testdata';
+import { fullPageScreenShot } from '../utils/CommonUtils';
+
 
 export class RegistrationPage {
 
@@ -37,20 +39,27 @@ export class RegistrationPage {
     private readonly loggedInAsUserStaticTxt: Locator;
     private readonly deleteAccountBtn: Locator;
     private readonly accountDeletedTxt: Locator;
+    private readonly emailExistErrormsgTxt: Locator;
+    private readonly contaUsLink: Locator;
+    private readonly getInTouchStaticTxt: Locator;
+    private readonly testInfo: TestInfo;
 
-    constructor(page: Page) {
+    constructor(page: Page, testInfo: TestInfo) {
 
         this.page = page;
+        this.testInfo = testInfo;
 
         // Home Page Locators
         this.homePageLogo = page.getByAltText('Website for automation practice');
         this.signUpOrLoginBtn = page.getByRole('link', { name: 'Signup / Login' });
-
+        this.contaUsLink = page.getByRole('link', { name: 'Contact us' });
+        this.getInTouchStaticTxt = page.getByText('Get In Touch');
         // Signup Page Locators
         this.newUserSignUpStaticText = page.getByText('New User Signup!');
         this.nameTxtfield = page.getByPlaceholder('Name');
         this.emailIdTxtfield = page.getByTestId('signup-email');
         this.signUpButton = page.getByRole('button', { name: 'Signup' });
+        this.emailExistErrormsgTxt = page.getByText('Email Address already exist!');
 
         // Account Information Locators
         this.enterAccountInformationStaticTxt = page.getByText('Enter Account Information');
@@ -95,9 +104,22 @@ export class RegistrationPage {
     async enterCredsAndSubmit() {
 
         await this.nameTxtfield.fill(testData.registration.name);
+        await this.emailIdTxtfield.fill(getRandomEmail());
+        await this.signUpButton.click();
+
+    }
+
+    // Enter Signup Credentials
+    async enterExistingEamilAndSubmit() {
+
+        await this.nameTxtfield.fill(testData.registration.name);
         await this.emailIdTxtfield.fill(testData.registration.email);
         await this.signUpButton.click();
 
+    }
+
+    async verifyEmailExistError() {
+        await expect(this.emailExistErrormsgTxt).toBeVisible({ timeout: 15000 });
     }
 
     // Verify Account Information Page
@@ -145,6 +167,12 @@ export class RegistrationPage {
 
         await expect(this.accountCreatedStaticTxt).toBeVisible({ timeout: 15000 });
 
+        await fullPageScreenShot(
+            this.page,
+            this.testInfo,
+            'Account Created Screenshot'
+        );
+
         await this.continueBtn.click();
 
         await expect(this.loggedInAsUserStaticTxt).toBeVisible();
@@ -164,9 +192,7 @@ export class RegistrationPage {
 
     // Verify Home Page
     async verifyHomePageVisibility() {
-
         await expect(this.homePageLogo).toBeVisible();
-
     }
 
     // Click Signup / Login
@@ -182,6 +208,10 @@ export class RegistrationPage {
         await expect(this.newUserSignUpStaticText)
             .toBeVisible({ timeout: 15000 });
 
+    }
+    async clickContactUsLink() {
+        await this.contaUsLink.click();
+        expect(this.getInTouchStaticTxt).toBeVisible();
     }
 
 }

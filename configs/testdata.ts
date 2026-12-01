@@ -2,7 +2,7 @@ export const testData = {
 
     registration: {
         name: 'Gangadhar',
-        email: 'gangadhar@test.com',
+        email: 'gangadhar321@gmail.com',
         password: 'Change@123',
         day: '21',
         month: 'July',
@@ -29,3 +29,9 @@ export const testData = {
     }
 
 };
+
+
+export const getRandomEmail = (): string => {
+    const randomNumber = Math.floor(Math.random() * 1000000);
+    return `testuser${randomNumber}@gmail.com`;
+}
