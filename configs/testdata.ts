@@ -25,7 +25,12 @@ export const testData = {
     },
     product: {
         productId: 1,
-        productName: 'Blue Top'
+        productName: 'Blue Top',
+        category: 'Women > Tops',
+        price: 'Rs. 500',
+        availability: 'In Stock',
+        condition: 'New',
+        brand: 'Polo'
     }
 
 };
